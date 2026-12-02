@@ -122,6 +122,7 @@ function makeLine(text, emoji, lang) {
       } else figure.append(path);
     });
     figure.style.setProperty("--n", String(drawing.paths.length));
+    if (drawing.line) figure.dataset.line = String(Math.min(8, Math.max(0.5, drawing.line)));
     place.append(figure);
     content.append(place);
   }
@@ -140,8 +141,11 @@ function fitLine(svg, px, pen) {
     const size = Math.min(tb.height * 0.92, 85);
     place.setAttribute("transform",
       `translate(${tb.x + tb.width + size * 0.22} ${tb.y + (tb.height - size) / 2}) scale(${size / 100})`);
-    // A drawing has more lines in less space than a letter, so its pen is a little lighter than the letters'.
-    place.firstChild.style.setProperty("--sw", `${(pen * 0.85 * 100) / size}`);
+    // A drawing has more lines in less space than a letter, so its pen is a little lighter than the letters'. A
+    // detailed drawing sets its own fine pen (in letter units) instead, the same in every font, so its lines never
+    // run together under a heavy script pen.
+    const line = Number(place.firstChild.dataset.line) || pen * 0.85;
+    place.firstChild.style.setProperty("--sw", `${(line * 100) / size}`);
   }
   const b = svg.querySelector(".content").getBBox();
   const pad = 18;
