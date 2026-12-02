@@ -1,0 +1,33 @@
+name: Tests
+
+# Builds the app and runs the unit tests on every push and pull request. Windows, because the app is WinForms on
+# net8.0-windows and the tests read the installer script that ships with it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build
+        run: dotnet build Welcome.sln -c Release -warnaserror
+      - name: Test
+        run: dotnet test tests/Welcome.Tests -c Release --no-build
