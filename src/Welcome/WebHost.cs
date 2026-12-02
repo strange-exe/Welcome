@@ -6,7 +6,7 @@ namespace Welcome;
 /// <summary>Sets up a locked-down WebView2 that can show only Welcome's own pages.</summary>
 public static class WebHost
 {
-    public const string Host = "welcome.local";
+    public const string Host = Core.AppNames.PageHost;
     public const string Origin = "https://" + Host + "/";
 
     public static bool RuntimeAvailable()

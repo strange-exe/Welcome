@@ -74,6 +74,26 @@ public class InstallerTests
     }
 
     [Fact]
+    public void Pages_are_served_from_a_reserved_host_that_webview2_does_not_stall_on()
+    {
+        var tld = AppNames.PageHost[(AppNames.PageHost.LastIndexOf('.') + 1)..];
+        Assert.Contains(tld, new[] { "example", "test", "invalid" });
+    }
+
+    [Fact]
+    public void Website_shows_the_version_being_released()
+    {
+        // The site is deployed on every push, so a stale number there tells visitors the wrong release.
+        var csproj = File.ReadAllText(Path.Combine(Root, "src", "Welcome", "Welcome.csproj"));
+        var version = Regex.Match(csproj, "<Version>([^<]+)</Version>").Groups[1].Value;
+        Assert.False(string.IsNullOrEmpty(version), "Welcome.csproj has no <Version>");
+        var shown = Regex.Matches(File.ReadAllText(Path.Combine(Root, "site", "index.html")), @"Version <strong>([^<]+)</strong>")
+            .Select(m => m.Groups[1].Value).ToArray();
+        Assert.NotEmpty(shown);
+        Assert.All(shown, v => Assert.Equal(version, v));
+    }
+
+    [Fact]
     public void Skipping_the_ready_page_relabels_the_welcome_button_install()
     {
         Assert.Equal("yes", Directive("DisableReadyPage"));
