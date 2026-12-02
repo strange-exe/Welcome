@@ -23,8 +23,8 @@ jobs:
           mkdir -p _site/demo
           cp site/index.html site/style.css site/favicon.svg site/apple-touch-icon.png _site/
           cp src/Welcome/web/greet.html src/Welcome/web/greet.css src/Welcome/web/greet.js src/Welcome/web/drawings.js _site/demo/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -39,4 +39,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
