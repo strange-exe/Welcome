@@ -1,0 +1,123 @@
+/* Welcome greeting. Scene one: the greeting is written by hand and any emoji is drawn, then comes to life. The scene
+   lifts away and scene two writes the name on a clean screen. The background follows Windows' app mode unless the
+   user picked light or dark (data-bg). The text is painted with the user's colour, or a gradient between two colours,
+   with a default per background. The font comes from greet.js (--family, --weight, --embolden).
+   Motion: writing eases in and out like a pen; entrances ease out, exits ease in, the drawings' life motion settles
+   with a small overshoot. Nothing is linear. The window fades in and out in GreetingForm. */
+
+:root {
+  --bg: #F5F5F7; --ink-default: #1D1D1F;
+  --family: "Segoe Script"; --weight: 700; --embolden: 0px;
+  --ease-pen: cubic-bezier(.45, .05, .55, .95);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in: cubic-bezier(.55, 0, 1, .45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bg="light"]) { --bg: #000000; --ink-default: #F5F5F7; }
+}
+:root[data-bg="dark"] { --bg: #000000; --ink-default: #F5F5F7; }
+:root[data-bg="light"] { --bg: #F5F5F7; --ink-default: #1D1D1F; }
+:root { --ink: var(--user-ink, var(--ink-default)); --ink2: var(--user-ink2, var(--ink)); }
+
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); overflow: hidden; cursor: default; user-select: none; }
+.stage { height: 100%; display: grid; place-items: center; }
+.lockup { display: grid; place-items: center; width: 100%; height: 100%; }
+.scene { grid-area: 1 / 1; display: grid; place-items: center; }
+
+.line { display: block; overflow: visible; }
+.line text {
+  /* Segoe Script has no Devanagari, so Hindi falls through to Nirmala UI. */
+  font-family: var(--family), "Segoe Script", "Nirmala UI", cursive;
+  font-weight: var(--weight); font-size: 100px;
+}
+.paint .from { stop-color: var(--ink); }
+.paint .to { stop-color: var(--ink2); }
+/* Thin scripts get an outline in the same paint, so every hand reads as bold. */
+.line .ink { stroke-width: var(--embolden); stroke-linejoin: round; }
+/* An emoji without its own drawing: Segoe UI Symbol has single-colour outlines for most emoji. */
+.line .glyph { font-family: "Segoe UI Symbol", "Segoe UI Emoji", sans-serif; font-weight: 400; }
+.line .pen { fill: none; stroke-width: 2.4px; stroke-linejoin: round; stroke-linecap: round; }
+/* A drawn emoji: pen lines only. --sw keeps its line as thick as the letters' strokes after scaling. */
+.line .drawing .stroke { fill: none; stroke-width: calc(var(--sw, 4) * 1px); stroke-linejoin: round; stroke-linecap: round; }
+.line .drawing, .line .drawing g, .line .drawing .stroke { transform-box: fill-box; transform-origin: 50% 50%; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- writing ---------- */
+/* Hidden until .play, so nothing flashes while the lines are measured. */
+.lockup { opacity: 0; }
+.play .lockup { opacity: 1; }
+
+/* Per scene: --write (how long the pen takes) and --at (when it starts). The pen wipe leads, the ink wipe trails
+   it, and the pen outline lifts away once the word is written. */
+.play .wipe.pen-wipe { animation: wipe var(--write) var(--ease-pen) var(--at) both; }
+.play .wipe.ink-wipe { animation: wipe var(--write) var(--ease-pen) calc(var(--at) + .22s) both; }
+.play .line .pen {
+  stroke-dasharray: var(--dash) var(--dash);
+  animation: draw var(--write) cubic-bezier(.33, 1, .68, 1) var(--at) both,
+             lift .5s var(--ease-out) calc(var(--at) + var(--write) + .15s) forwards;
+}
+@keyframes wipe { from { width: 0; } to { width: var(--wipe-w); } }
+@keyframes draw { from { stroke-dashoffset: var(--dash); } to { stroke-dashoffset: 0; } }
+@keyframes lift { to { stroke-opacity: 0; } }
+
+/* ---------- the drawing: traced stroke by stroke, then its life motion ---------- */
+/* dasharray 1 2 from offset 1.01 hides each line completely until it starts (lessons.md, SVG draw-ins). */
+.play .drawing .stroke {
+  stroke-dasharray: 1 2;
+  animation: trace .6s var(--ease-pen) calc(var(--draw-at) + var(--i) * .07s) both;
+}
+@keyframes trace { from { stroke-dashoffset: 1.01; } to { stroke-dashoffset: 0; } }
+
+/* Glints and motion marks flicker while the drawing moves. */
+.play .drawing .stroke.accent {
+  animation: trace .6s var(--ease-pen) calc(var(--draw-at) + var(--i) * .07s) both,
+             glint 1.2s var(--ease-pen) var(--life-at) both;
+}
+@keyframes glint { 0%, 100% { opacity: 1; transform: scale(1); } 30% { opacity: .25; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.15); } }
+
+.play .life-press { animation: press 1.2s var(--ease-pen) var(--life-at) both; }
+@keyframes press { 0%, 100% { transform: scale(1); } 25% { transform: scale(.94, 1.02); } 50% { transform: scale(1.03, .99); } 72% { transform: scale(.97, 1.01); } }
+
+.play .life-wave { transform-origin: 40% 95%; animation: wave 1.2s var(--ease-pen) var(--life-at) both; }
+@keyframes wave { 0%, 100% { transform: rotate(0); } 18% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 62% { transform: rotate(-9deg); } 82% { transform: rotate(4deg); } }
+
+.play .life-beat { animation: beat 1.2s var(--ease-pen) var(--life-at) both; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(.97); } 45% { transform: scale(1.08); } 62% { transform: scale(1); } }
+
+.play .life-twinkle .stroke:not(.accent) {
+  animation: trace .6s var(--ease-pen) calc(var(--draw-at) + var(--i) * .07s) both,
+             twinkle .9s var(--ease-out) calc(var(--life-at) + var(--i) * .15s) both;
+}
+@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); } 35% { transform: scale(.78) rotate(-8deg); } 70% { transform: scale(1.1) rotate(4deg); } }
+
+.play .life-spin .rays { animation: spin 1.2s var(--ease-out) var(--life-at) both; }
+@keyframes spin { 0% { transform: rotate(0) scale(1); } 45% { transform: rotate(28deg) scale(1.1); } 100% { transform: rotate(45deg) scale(1); } }
+
+.play .life-rock { transform-origin: 50% 60%; animation: rock 1.2s var(--ease-pen) var(--life-at) both; }
+@keyframes rock { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-10deg); } 62% { transform: rotate(6deg); } 84% { transform: rotate(-2deg); } }
+
+.play .life-blink .eyes { animation: blink 1.2s var(--ease-pen) var(--life-at) both; }
+@keyframes blink { 0%, 30%, 52%, 100% { transform: scaleY(1); } 40% { transform: scaleY(.1); } }
+
+/* ---------- scenes ---------- */
+.play .scene.first.leaves { animation: scene-out .5s var(--ease-in) var(--out) forwards; }
+@keyframes scene-out { to { opacity: 0; transform: translateY(-4vh) scale(.97); } }
+.play .scene.second { animation: scene-in .9s var(--ease-out) var(--at) both; }
+@keyframes scene-in { from { opacity: 0; transform: translateY(3vh); } to { opacity: 1; transform: none; } }
+
+.leaving .lockup { opacity: 0; transition: opacity .3s var(--ease-in); }
+
+/* Reduced motion: no writing, drawing or life motion; the finished scenes fade one into the next. */
+@media (prefers-reduced-motion: reduce) {
+  .play .wipe.pen-wipe, .play .wipe.ink-wipe { animation: none; width: var(--wipe-w); }
+  .play .line .pen { animation: none; stroke-opacity: 0; }
+  .play .drawing .stroke, .play .drawing .stroke.accent, .play .life-twinkle .stroke:not(.accent) { animation: none; stroke-dasharray: none; }
+  .play .drawing, .play .drawing g { animation: none !important; }
+  .play .scene.first { animation: fade-in .4s var(--ease-out) both; }
+  .play .scene.first.leaves { animation: fade-in .4s var(--ease-out) both, fade-out .4s var(--ease-in) var(--out) forwards; }
+  .play .scene.second { animation: fade-in .4s var(--ease-out) var(--at) both; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { to { opacity: 0; } }
+}

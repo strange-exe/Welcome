@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome</title>
+<link rel="stylesheet" href="greet.css">
+</head>
+<body>
+<main class="stage">
+  <!-- What a screen reader announces: the greeting and the name as one sentence. -->
+  <h1 class="sr" id="sentence" aria-live="polite"></h1>
+  <!-- Two scenes: the greeting (with any emoji drawn after it), then the name. greet.js builds each line as an SVG
+       with a pen layer that traces the outlines and an ink layer that fills in behind it. -->
+  <div class="lockup" id="lockup" aria-hidden="true"></div>
+</main>
+<script src="drawings.js"></script>
+<script src="greet.js"></script>
+</body>
+</html>
