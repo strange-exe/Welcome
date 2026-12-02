@@ -41,8 +41,9 @@ dotnet test tests/Welcome.Tests -c Release
 .\src\Welcome\bin\Release\net8.0-windows\Welcome.exe
 ```
 
-`Welcome.exe` with no arguments opens Settings. Choose your greeting, press **Save**, and under
-**Start automatically** press **Turn on**. To see the greeting without signing out, use **Preview full screen**, or:
+`Welcome.exe` with no arguments opens Settings. Choose your greeting and press **Save**. To see the greeting without
+signing out, use **Preview full screen**, or the command below. To have it greet you at sign-in, install it and
+press **Turn on** from the installed copy (see *How it works* for why a build folder may be refused).
 
 ```powershell
 .\src\Welcome\bin\Release\net8.0-windows\Welcome.exe --show preview
@@ -63,6 +64,11 @@ The setup and its `.sha256` land in `publish\installer`.
 - **Turn on** registers two per-user scheduled tasks, *Welcome greeting (sign-in)* and *Welcome greeting (unlock)*,
   that run the exe with `--show signin` and `--show unlock`. No administrator rights are needed. **Turn off**
   removes them. The tasks point at the exe's current location, so turn them off and on again if you move it.
+- **Turn on** first checks that location. Windows will run that exe as you at every sign-in. So if any other
+  account can change the exe, the DLLs beside it, its folder, or a folder above it, Turn on refuses. Only you,
+  SYSTEM, Administrators and TrustedInstaller may hold write, delete or ownership rights there. The installed copy
+  in `%LOCALAPPDATA%\Programs\Welcome` passes. A build inside a clone on a shared drive usually doesn't, so use
+  **Preview full screen** or `--show preview` to try the greeting from a build.
 - The greeting and Settings are local HTML pages in a locked-down WebView2: they load only from the app's own folder,
   can't navigate elsewhere, open windows, download files, or ask for permissions.
 - Settings are stored in `%LOCALAPPDATA%\Welcome\settings.json`. Every value is cleaned and range-checked when it is
