@@ -29,7 +29,7 @@ public sealed class SettingsForm : Form
         MinimumSize = Scaled(420, 520);
         StartPosition = FormStartPosition.CenterScreen;
         Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
-        BackColor = Themes.SystemIsDark() ? Themes.Dark : Themes.Light;
+        BackColor = Themes.SystemIsDark() ? Themes.Dark : Themes.SettingsLight;
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
         Load += async (_, _) =>

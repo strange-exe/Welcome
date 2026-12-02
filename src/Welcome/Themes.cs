@@ -9,6 +9,10 @@ public static class Themes
     public static readonly Color Light = ColorTranslator.FromHtml("#F5F5F7");
     public static readonly Color Dark = ColorTranslator.FromHtml("#000000");
 
+    /// <summary>The Settings window behind its page in light mode. Must match --bg in web/settings.css (dark is
+    /// black, the same as <see cref="Dark"/>).</summary>
+    public static readonly Color SettingsLight = ColorTranslator.FromHtml("#E9ECF2");
+
     /// <summary>The background for "auto", "light" or "dark".</summary>
     public static Color Background(string background) => background switch
     {

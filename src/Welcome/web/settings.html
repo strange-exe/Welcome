@@ -8,79 +8,132 @@
 <link rel="stylesheet" href="settings.css">
 </head>
 <body>
-<main class="layout">
-  <section class="preview" aria-labelledby="previewTitle">
-    <h1 id="previewTitle">Your welcome</h1>
-    <div class="screen"><iframe id="frame" title="Live preview of the greeting" src="greet.html#loop=1"></iframe></div>
-    <div class="actions">
-      <button type="button" id="fullPreview" class="primary">Preview full screen</button>
-      <button type="button" id="replay">Play again</button>
+<!-- Stage layout: the live greeting fills the top; one topic at a time in tabs below; Save in a bar at the bottom. -->
+<form class="app" id="form" novalidate>
+  <section class="stage" aria-label="Live preview">
+    <iframe id="frame" title="Live preview of the greeting" src="greet.html#loop=1"></iframe>
+    <div class="stage-bar">
+      <p class="stage-note">Live: what you see after you sign in</p>
+      <div class="stage-actions">
+        <button type="button" id="replay" class="on-stage">Play again</button>
+        <button type="button" id="fullPreview" class="on-stage primary">Preview full screen</button>
+      </div>
     </div>
-    <p class="hint">Click, or press any key, to close the greeting early.</p>
   </section>
 
-  <form class="options" id="form" novalidate>
-    <fieldset>
-      <legend>Greeting</legend>
-      <div class="chips" id="greetings" role="radiogroup" aria-label="Greeting"></div>
-      <label class="field" for="greeting">Your own words</label>
-      <input id="greeting" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="greetingHelp">
-      <p class="help" id="greetingHelp">Up to 40 characters. Any language works.</p>
-      <label class="check"><input type="checkbox" id="timeOfDay"> Say good morning, good afternoon or good evening instead</label>
-    </fieldset>
+  <div class="tabs" role="tablist" aria-label="Settings" id="tabs">
+    <button type="button" role="tab" id="tab-words" aria-controls="panel-words" aria-selected="true">Words</button>
+    <button type="button" role="tab" id="tab-drawing" aria-controls="panel-drawing" aria-selected="false" tabindex="-1">Drawing</button>
+    <button type="button" role="tab" id="tab-lettering" aria-controls="panel-lettering" aria-selected="false" tabindex="-1">Lettering</button>
+    <button type="button" role="tab" id="tab-colour" aria-controls="panel-colour" aria-selected="false" tabindex="-1">Colour</button>
+    <button type="button" role="tab" id="tab-when" aria-controls="panel-when" aria-selected="false" tabindex="-1">When</button>
+  </div>
 
-    <fieldset>
-      <legend>Drawing after the greeting</legend>
-      <div class="chips" id="emojis" role="radiogroup" aria-label="Drawing"></div>
-      <p class="help">Emoji are drawn as line drawings in your text colour.</p>
-    </fieldset>
+  <div class="panels">
+    <section class="panel" role="tabpanel" id="panel-words" aria-labelledby="tab-words">
+      <div class="row">
+        <span class="row-label" id="greetingsLabel">Greeting</span>
+        <div class="chips" id="greetings" role="radiogroup" aria-labelledby="greetingsLabel"></div>
+      </div>
+      <div class="row">
+        <label class="row-label" for="greeting">Own words</label>
+        <div class="stack">
+          <input id="greeting" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="greetingHelp">
+          <p class="help" id="greetingHelp">Up to 40 characters. Any language works.</p>
+          <label class="check"><input type="checkbox" id="timeOfDay"> Say good morning, good afternoon or good evening instead</label>
+        </div>
+      </div>
+      <div class="row">
+        <label class="row-label" for="name">Name</label>
+        <div class="stack">
+          <input id="name" type="text" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="nameHelp">
+          <p class="help" id="nameHelp"></p>
+          <label class="check"><input type="checkbox" id="caps"> Capital letters</label>
+        </div>
+      </div>
+    </section>
 
-    <fieldset>
-      <legend>Name</legend>
-      <label class="field" for="name">Name to show</label>
-      <input id="name" type="text" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="nameHelp">
-      <p class="help" id="nameHelp"></p>
-      <label class="check"><input type="checkbox" id="caps"> Capital letters</label>
-    </fieldset>
+    <section class="panel" role="tabpanel" id="panel-drawing" aria-labelledby="tab-drawing" hidden>
+      <div class="row">
+        <span class="row-label" id="emojisLabel">After the greeting</span>
+        <div class="stack">
+          <div class="chips drawings" id="emojis" role="radiogroup" aria-labelledby="emojisLabel"></div>
+          <p class="help">Drawn with a pen in your text colour, then it comes to life.</p>
+        </div>
+      </div>
+    </section>
 
-    <fieldset>
-      <legend>Lettering</legend>
-      <div class="chips fonts" id="fonts" role="radiogroup" aria-label="Handwriting"></div>
-      <div class="seg" role="radiogroup" aria-label="Size" id="sizes"></div>
-    </fieldset>
+    <section class="panel" role="tabpanel" id="panel-lettering" aria-labelledby="tab-lettering" hidden>
+      <div class="row">
+        <span class="row-label" id="fontsLabel">Handwriting</span>
+        <div class="chips fonts" id="fonts" role="radiogroup" aria-labelledby="fontsLabel"></div>
+      </div>
+      <div class="row">
+        <span class="row-label" id="sizesLabel">Size</span>
+        <div class="seg" role="radiogroup" aria-labelledby="sizesLabel" id="sizes"></div>
+      </div>
+    </section>
 
-    <fieldset>
-      <legend>Colours</legend>
-      <div class="swatches" id="colors" role="radiogroup" aria-label="Text colour"></div>
-      <label class="field inline" for="customColor">Custom colour <input id="customColor" type="color"></label>
-      <p class="field">Gradient</p>
-      <div class="swatches" id="gradients" role="radiogroup" aria-label="Gradient"></div>
-      <label class="field inline" for="customColor2">Blend into <input id="customColor2" type="color"></label>
-      <p class="help warn" id="contrast" role="status"></p>
-      <div class="seg" role="radiogroup" aria-label="Background" id="backgrounds"></div>
-    </fieldset>
+    <section class="panel" role="tabpanel" id="panel-colour" aria-labelledby="tab-colour" hidden>
+      <div class="row">
+        <span class="row-label" id="colorsLabel">Ink</span>
+        <div class="stack">
+          <div class="swatches" id="colors" role="radiogroup" aria-labelledby="colorsLabel"></div>
+          <label class="inline" for="customColor">Your own colour <input id="customColor" type="color"></label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label" id="gradientsLabel">Gradient</span>
+        <div class="stack">
+          <div class="swatches" id="gradients" role="radiogroup" aria-labelledby="gradientsLabel"></div>
+          <label class="inline" for="customColor2">Blend into <input id="customColor2" type="color"></label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label" id="backgroundsLabel">Background</span>
+        <div class="stack">
+          <div class="seg" role="radiogroup" aria-labelledby="backgroundsLabel" id="backgrounds"></div>
+          <p class="help warn" id="contrast" role="status"></p>
+        </div>
+      </div>
+    </section>
 
-    <fieldset>
-      <legend>When to greet</legend>
-      <label class="check"><input type="checkbox" id="onSignIn"> When I sign in</label>
-      <label class="check"><input type="checkbox" id="onUnlock"> When I unlock</label>
-      <div class="seg" role="radiogroup" aria-label="How often" id="frequencies"></div>
-      <label class="field" for="duration">Stay on screen for <output id="durationOut" for="duration"></output></label>
-      <input id="duration" type="range" min="2" max="10" step="0.5">
-    </fieldset>
+    <section class="panel" role="tabpanel" id="panel-when" aria-labelledby="tab-when" hidden>
+      <div class="row">
+        <span class="row-label">Show it</span>
+        <div class="stack">
+          <label class="check"><input type="checkbox" id="onSignIn"> When I sign in</label>
+          <label class="check"><input type="checkbox" id="onUnlock"> When I unlock</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label" id="frequenciesLabel">How often</span>
+        <div class="seg" role="radiogroup" aria-labelledby="frequenciesLabel" id="frequencies"></div>
+      </div>
+      <div class="row">
+        <label class="row-label" for="duration">On screen</label>
+        <div class="stack range">
+          <input id="duration" type="range" min="2" max="10" step="0.5">
+          <output id="durationOut" for="duration"></output>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Start automatically</span>
+        <div class="stack">
+          <p class="help" id="autoState" role="status"></p>
+          <button type="button" id="autostart" class="plain">Turn on</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
-    <fieldset>
-      <legend>Start automatically</legend>
-      <p class="help" id="autoState" role="status"></p>
-      <button type="button" id="autostart">Turn on</button>
-    </fieldset>
-
-    <div class="save-bar">
-      <p id="status" role="status" class="status"></p>
-      <button type="submit" class="primary" id="save">Save</button>
-    </div>
-  </form>
-</main>
+  <div class="save-bar">
+    <p class="summary" id="autoSummary"></p>
+    <p id="status" role="status" class="status"></p>
+    <button type="submit" class="primary" id="save">Save</button>
+  </div>
+</form>
+<script src="drawings.js"></script>
 <script src="settings.js"></script>
 </body>
 </html>

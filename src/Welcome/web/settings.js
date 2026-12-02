@@ -102,11 +102,28 @@ function syncGroup(key, value) {
 }
 
 radioGroup("greetings", GREETINGS.map((g) => ({ value: g })), "greeting", (b, it) => { b.textContent = it.value; });
+// Each drawing chip shows the line art the greeting will draw (drawings.js), not a colour emoji.
+const SVG_NS = "http://www.w3.org/2000/svg";
+function lineArt(value) {
+  const drawing = (window.WELCOME_DRAWINGS || {})[value.codePointAt(0)];
+  if (!drawing) { const span = document.createElement("span"); span.textContent = value; return span; }
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("aria-hidden", "true");
+  // Detailed drawings carry their own fine pen; draw those thinner so their lines stay apart at chip size.
+  svg.style.strokeWidth = drawing.line ? "3" : "6";
+  for (const p of drawing.paths) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", p.d);
+    svg.append(path);
+  }
+  return svg;
+}
 radioGroup("emojis", EMOJIS, "emoji", (b, it) => {
   b.setAttribute("aria-label", it.label);
   b.title = it.label;
-  if (it.value) { const span = document.createElement("span"); span.className = "emoji"; span.textContent = it.value; b.append(span); }
-  else b.textContent = "None";
+  if (it.value) b.append(lineArt(it.value));
+  else { b.textContent = "None"; b.classList.add("none"); }
 });
 radioGroup("colors", COLORS, "color", (b, it) => {
   b.setAttribute("aria-label", it.label);
@@ -139,6 +156,29 @@ radioGroup("sizes", SIZES, "size", (b, it) => { b.textContent = it.label; });
 radioGroup("backgrounds", BACKGROUNDS, "background", (b, it) => { b.textContent = it.label; });
 radioGroup("frequencies", FREQUENCIES, "frequency", (b, it) => { b.textContent = it.label; });
 
+// ---------- tabs (WAI-ARIA APG tabs, automatic activation: arrows, Home and End move and select) ----------
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab, focus) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute("aria-selected", String(on));
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = !on;
+  }
+  if (focus) tab.focus();
+}
+for (const t of tabs) {
+  t.addEventListener("click", () => selectTab(t, false));
+  t.addEventListener("keydown", (e) => {
+    const i = tabs.indexOf(t);
+    const next = { ArrowRight: tabs[(i + 1) % tabs.length], ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
+      Home: tabs[0], End: tabs[tabs.length - 1] }[e.key];
+    if (!next) return;
+    e.preventDefault();
+    selectTab(next, true);
+  });
+}
+
 // ---------- state ----------
 function set(key, value) { s[key] = value; dirty(); render(); }
 
@@ -164,6 +204,9 @@ function render() {
   $("nameHelp").textContent = `Leave empty to use your Windows account name (${accountName}).`;
   $("contrast").textContent = contrastWarning();
   const on = autostart.signIn || autostart.unlock;
+  $("autoSummary").textContent = on
+    ? `On: ${[autostart.signIn && "sign-in", autostart.unlock && "unlock"].filter(Boolean).join(" and ")}`
+    : "Off: turn it on under When";
   $("autostart").textContent = on ? "Turn off" : "Turn on";
   $("autoState").textContent = on
     ? `On. Windows starts Welcome${autostart.signIn ? " when you sign in" : ""}${autostart.signIn && autostart.unlock ? " and" : ""}${autostart.unlock ? " when you unlock" : ""}. Nothing runs in between.`
@@ -211,6 +254,8 @@ function updatePreview(force) {
     d: String(s.durationMs), loop: "1",
   });
   if (force) p.set("r", String(Date.now()));
+  // The stage's own label and buttons sit on the preview, so they take its background (settings.css, .stage).
+  $("frame").closest(".stage").dataset.bg = s.background;
   $("frame").contentWindow.location.hash = p.toString();
 }
 
