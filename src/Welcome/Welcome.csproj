@@ -11,7 +11,7 @@
     <AssemblyName>Welcome</AssemblyName>
     <RootNamespace>Welcome</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>0.1.2</Version>
+    <Version>0.1.3</Version>
   </PropertyGroup>
 
   <ItemGroup>
