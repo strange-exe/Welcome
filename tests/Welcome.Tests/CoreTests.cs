@@ -194,6 +194,14 @@ public class ShowPolicyTests
     [Fact]
     public void Every_time_ignores_the_last_date() =>
         Assert.True(ShowPolicy.ShouldShow(new Settings(), Trigger.Unlock, Today, Today));
+
+    [Fact]
+    public void Sign_in_and_unlock_cover_the_desktop_at_once_and_preview_fades_in()
+    {
+        Assert.True(ShowPolicy.CoverAtOnce(Trigger.SignIn));
+        Assert.True(ShowPolicy.CoverAtOnce(Trigger.Unlock));
+        Assert.False(ShowPolicy.CoverAtOnce(Trigger.Preview));
+    }
 }
 
 public class JsonFilesTests : IDisposable

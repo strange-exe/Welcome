@@ -15,4 +15,8 @@ public static class ShowPolicy
         }
         return s.Frequency == Frequency.EveryTime || lastShown != today;
     }
+
+    /// <summary>At sign-in and unlock the greeting covers the screen fully from its first frame, so the desktop is
+    /// never seen loading behind it. A preview, opened from Settings, fades in over what is on screen.</summary>
+    public static bool CoverAtOnce(Trigger trigger) => trigger != Trigger.Preview;
 }

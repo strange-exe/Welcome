@@ -75,7 +75,7 @@ internal static class Program
         if (trigger != Trigger.Preview) JsonFiles.SaveLastShown(paths.State, today);
 
         var view = Greeting.Compose(settings, Environment.UserName, DateTime.Now, CultureInfo.CurrentCulture);
-        using var form = new GreetingForm(view, paths);
+        using var form = new GreetingForm(view, paths, ShowPolicy.CoverAtOnce(trigger));
         if (Application.MessageLoop) form.ShowDialog(); else Application.Run(form);
         return 0;
     }
