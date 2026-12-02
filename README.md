@@ -17,11 +17,18 @@ name. Then the screen fades away.
 - Reduced motion: when Windows animations are off, the finished lines fade in instead of being written
 - Nothing stays running: Windows Task Scheduler starts it at sign-in or unlock, and it exits when the greeting ends
 
+## Install
+
+Download `Welcome-<version>-setup.exe` from [Releases](https://github.com/strange-exe/Welcome/releases/latest) and
+run it. It installs for your account only, into `%LOCALAPPDATA%\Programs\Welcome`, with no administrator prompt, and
+carries its own .NET runtime. The setup is not code-signed yet, so SmartScreen may warn you: choose **More info**,
+then **Run anyway**. Each release lists the setup's SHA-256 so you can check the download.
+
 ## Requirements
 
 - Windows 11 (Windows 10 with the WebView2 Runtime should also work, but is untested)
-- [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) to run, or the .NET 8 SDK to build
 - Microsoft Edge WebView2 Runtime (included with Windows 11)
+- To build: the .NET 8 SDK, and [Inno Setup 7](https://jrsoftware.org/isinfo.php) for the installer
 
 Optional fonts: the Flowing and Brush styles use Edwardian Script ITC and Brush Script MT, which come with
 Microsoft Office. Without them those styles fall back to Segoe Script.
@@ -41,6 +48,14 @@ dotnet test tests/Welcome.Tests -c Release
 .\src\Welcome\bin\Release\net8.0-windows\Welcome.exe --show preview
 ```
 
+To build the installer (runs the tests, publishes a self-contained build, then compiles `installer\Welcome.iss`):
+
+```powershell
+.\scripts\package.ps1
+```
+
+The setup and its `.sha256` land in `publish\installer`.
+
 ## How it works
 
 - `Welcome.exe --show signin|unlock|preview` shows the greeting; the setting for each trigger decides whether it
@@ -56,8 +71,11 @@ dotnet test tests/Welcome.Tests -c Release
 
 ## Uninstall
 
-In Settings, under **Start automatically**, press **Turn off**. Then delete the app folder and
-`%LOCALAPPDATA%\Welcome`.
+Uninstall Welcome from Windows Settings, Apps. The uninstaller removes the sign-in and unlock tasks that start
+this copy. Your settings in `%LOCALAPPDATA%\Welcome` are kept for a reinstall; delete that folder to remove them.
+
+Without the installer: in Settings, under **Start automatically**, press **Turn off**, then delete the app folder
+and `%LOCALAPPDATA%\Welcome`.
 
 ## Project layout
 
@@ -65,5 +83,8 @@ In Settings, under **Start automatically**, press **Turn off**. Then delete the 
 src/Welcome/            WinForms host: windows, scheduled tasks, settings files
 src/Welcome/Core/       Settings, greeting text, show policy, task XML (unit tested)
 src/Welcome/web/        Greeting and Settings pages (HTML, CSS, JS, emoji drawings)
-tests/Welcome.Tests/    xUnit tests for Core
+tests/Welcome.Tests/    xUnit tests for Core and the installer script
+installer/              Inno Setup script for the per-user installer
+scripts/                package.ps1: test, publish and build the installer
+site/                   The website (GitHub Pages, published by .github/workflows/pages.yml)
 ```

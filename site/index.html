@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Welcome: a handwritten greeting for Windows 11</title>
+<meta name="description" content="Welcome writes hello on your Windows 11 screen when you sign in or unlock: by hand, with an emoji that comes to life, in your language. Free.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&amp;family=Mulish:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./">Welcome</a>
+  <nav aria-label="Site">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="mast" aria-labelledby="title">
+    <h1 id="title">A greeting, in your hand, in your language.</h1>
+    <div class="mast-side">
+      <p class="lede">Welcome writes hello on your Windows 11 screen when you sign in or unlock: in your handwriting style, with an emoji that comes to life, then your name. A few seconds, and it's gone.</p>
+      <p><a class="cta" href="#download">Download for Windows</a></p>
+      <p class="meta"><span>Version <strong>0.1.0</strong></span><span>Windows 11</span><span>Free</span></p>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Live examples">
+    <figure class="tile">
+      <div class="screen"><iframe title="Example: hello, written in the Script style" tabindex="-1" loading="lazy" src="demo/greet.html#g=hello&amp;n=strange&amp;e=%F0%9F%99%8F&amp;f=script&amp;b=auto&amp;loop=1"></iframe></div>
+      <figcaption><b>hello</b><span>Script</span></figcaption>
+    </figure>
+    <figure class="tile">
+      <div class="screen"><iframe title="Example: Namaste in Hindi, written in the Ink style" tabindex="-1" loading="lazy" src="demo/greet.html#g=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87&amp;n=strange&amp;f=ink&amp;b=auto&amp;loop=1"></iframe></div>
+      <figcaption><b>Namaste, in Hindi</b><span>Ink</span></figcaption>
+    </figure>
+    <figure class="tile">
+      <div class="screen"><iframe title="Example: Bonjour, written in the Flowing style" tabindex="-1" loading="lazy" src="demo/greet.html#g=Bonjour&amp;n=strange&amp;f=flowing&amp;b=auto&amp;loop=1"></iframe></div>
+      <figcaption><b>Bonjour</b><span>Flowing</span></figcaption>
+    </figure>
+    <figure class="tile">
+      <div class="screen"><iframe title="Example: Good morning, written in the Print style" tabindex="-1" loading="lazy" src="demo/greet.html#g=Good%20morning&amp;n=strange&amp;e=%E2%98%80&amp;f=print&amp;b=auto&amp;loop=1"></iframe></div>
+      <figcaption><b>Good morning</b><span>Print</span></figcaption>
+    </figure>
+  </section>
+  <p class="note">These are the app's own greeting pages, playing in your browser. The handwriting fonts come with Windows, so on a Mac or Linux your browser draws them in its own script font.</p>
+
+  <section id="how" class="band" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="cols">
+      <li><h3>Choose</h3><p>Pick a greeting in English, Hindi, French or your own words, an emoji, a handwriting style, a size and a colour or two-colour gradient.</p></li>
+      <li><h3>Turn on</h3><p>One button. Windows shows the greeting at sign-in, at unlock or both; every time, or once a day.</p></li>
+      <li><h3>Forget it</h3><p>It plays for 2 to 10 seconds and closes. Click or press any key to close it sooner. Nothing keeps running.</p></li>
+    </ol>
+  </section>
+
+  <section id="features" class="band" aria-labelledby="feat-h">
+    <h2 id="feat-h">What it does</h2>
+    <ul class="grid">
+      <li><b>Greetings in several languages</b><span>Hello, Namaste, Bonjour, Hola, good morning, afternoon or evening by the clock, or up to 40 characters of your own.</span></li>
+      <li><b>Emoji drawn as line art</b><span>Folded hands press together, a hand waves, a heart beats, the sun turns. Drawn with a pen, not pasted in.</span></li>
+      <li><b>Seven handwriting styles</b><span>Script, Flowing, Brush, Print, Ink, Elegant and Clean, in three sizes.</span></li>
+      <li><b>Your colours</b><span>Light, dark or matching Windows; one ink colour or a gradient.</span></li>
+      <li><b>Your name</b><span>Typed in, or taken from your Windows account; as written or in capitals.</span></li>
+      <li><b>Calm when you need it</b><span>With Windows animations turned off, the finished words fade in instead of being written.</span></li>
+    </ul>
+  </section>
+
+  <section id="privacy" class="band" aria-labelledby="priv-h">
+    <h2 id="priv-h">What it does on your PC</h2>
+    <ul class="grid">
+      <li><b>No network</b><span>Welcome never connects to the internet. The greeting is a local page in a locked-down WebView2.</span></li>
+      <li><b>No admin rights</b><span>Turning it on adds two scheduled tasks for your account only: one for sign-in, one for unlock.</span></li>
+      <li><b>No background app</b><span>Windows starts it when you sign in or unlock; it exits as soon as the greeting ends.</span></li>
+      <li><b>One small settings file</b><span>Kept in <code>%LOCALAPPDATA%\Welcome</code>. A damaged file falls back to the defaults.</span></li>
+    </ul>
+  </section>
+
+  <section id="download" class="band download" aria-labelledby="dl-h">
+    <div>
+      <h2 id="dl-h">Download</h2>
+      <p class="lede">The installer sets up Welcome for your account. Open it, choose your greeting, press <b>Save</b>, then <b>Turn on</b>.</p>
+      <p><a class="cta" href="https://github.com/strange-exe/Welcome/releases/latest" rel="noopener noreferrer">Download the installer</a></p>
+      <p class="meta"><span>Version <strong>0.1.0</strong></span><span>From GitHub Releases</span></p>
+    </div>
+    <dl class="facts">
+      <dt>Needs</dt><dd>Windows 11. The installer includes everything else.</dd>
+      <dt>First run</dt><dd>The installer is not code-signed yet, so Windows SmartScreen may warn you. Choose <b>More info</b>, then <b>Run anyway</b>.</dd>
+      <dt>Remove</dt><dd>Uninstall Welcome from Windows Settings, Apps. Its sign-in and unlock tasks go with it.</dd>
+      <dt>Source</dt><dd><a href="https://github.com/strange-exe/Welcome" rel="noopener noreferrer">github.com/strange-exe/Welcome</a></dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Welcome, a greeting for Windows 11.</span>
+  <a href="https://github.com/strange-exe/Welcome" rel="noopener noreferrer">Source on GitHub</a>
+</footer>
+</body>
+</html>

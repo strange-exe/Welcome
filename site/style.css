@@ -1,0 +1,93 @@
+/* Welcome website. Editorial: one display serif for headings, a quiet sans for everything else, hairline rules,
+   square corners and one blue accent. Light and dark come from the visitor's system setting. */
+:root {
+  --bg: #FFFFFF; --surface: #F4F4F4; --border: #C6C6C6; --border-strong: #6F6F6F;
+  --text: #161616; --muted: #525252; --cta: #0F62FE; --cta-hover: #0043CE; --on-cta: #FFFFFF; --link: #0F62FE;
+  --focus: #0F62FE;
+  --head: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --body: "Mulish", "Segoe UI", system-ui, sans-serif;
+  --gutter: clamp(16px, 4vw, 48px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161616; --surface: #262626; --border: #393939; --border-strong: #8D8D8D;
+    --text: #F4F4F4; --muted: #C6C6C6; --cta: #78A9FF; --cta-hover: #A6C8FF; --on-cta: #161616; --link: #78A9FF;
+    --focus: #A6C8FF;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--body); }
+a { color: var(--link); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+code { font: 0.92em/1 Consolas, "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--head); font-weight: 500; margin: 0; }
+
+.skip { position: absolute; left: 8px; top: -60px; background: var(--bg); color: var(--text); padding: 10px 14px; border: 1px solid var(--text); z-index: 2; }
+.skip:focus { top: 8px; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 16px var(--gutter); border-bottom: 1px solid var(--text); }
+.brand { font: 500 24px/1 var(--head); color: var(--text); text-decoration: none; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.bar nav a { color: var(--muted); text-decoration: none; font-size: 15px; padding: 8px 0; }
+.bar nav a:hover { color: var(--text); text-decoration: underline; }
+
+.mast { display: grid; gap: 24px; padding: 48px var(--gutter) 40px; border-bottom: 1px solid var(--border); grid-template-columns: minmax(0, 1fr); }
+.mast h1 { font-size: clamp(40px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.01em; max-width: 14ch; }
+.mast-side { display: grid; gap: 16px; align-content: end; }
+.mast-side p { margin: 0; }
+@media (min-width: 900px) { .mast { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; } }
+
+.lede { color: var(--muted); font-size: 18px; max-width: 46ch; }
+.cta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: var(--cta); color: var(--on-cta); font-weight: 700; text-decoration: none; }
+.cta:hover { background: var(--cta-hover); color: var(--on-cta); }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.meta strong { color: var(--text); }
+
+.tiles { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--border); }
+@media (min-width: 700px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { margin: 0; border-bottom: 1px solid var(--border); }
+@media (min-width: 700px) {
+  .tile:nth-child(odd) { border-right: 1px solid var(--border); }
+  .tile:nth-last-child(-n+2) { border-bottom: 0; }
+}
+.screen { aspect-ratio: 16 / 9; background: var(--surface); }
+.screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.tile figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 12px var(--gutter); border-top: 1px solid var(--border); font-size: 14px; color: var(--muted); }
+.tile figcaption b { color: var(--text); }
+.note { margin: 0; padding: 12px var(--gutter) 0; color: var(--muted); font-size: 14px; max-width: 80ch; }
+
+.band { padding: 56px var(--gutter); border-bottom: 1px solid var(--border); }
+.band h2 { font-size: clamp(32px, 4.5vw, 48px); line-height: 1.05; margin-bottom: 32px; }
+.cols { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); counter-reset: step; }
+@media (min-width: 800px) { .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cols li { counter-increment: step; border-top: 1px solid var(--text); padding-top: 16px; }
+.cols li::before { content: "0" counter(step); display: block; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+.cols h3 { font-size: 28px; margin-bottom: 8px; }
+.cols p { margin: 0; color: var(--muted); max-width: 40ch; }
+
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--border); }
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.grid li { display: grid; gap: 4px; padding: 16px 0 20px; border-bottom: 1px solid var(--border); }
+.grid b { font-size: 17px; }
+.grid span { color: var(--muted); }
+
+.download { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); background: var(--surface); }
+.download > div { display: grid; gap: 16px; align-content: start; }
+.download h2 { margin-bottom: 0; }
+.download p { margin: 0; }
+@media (min-width: 900px) { .download { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.facts { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--border-strong); }
+@media (min-width: 520px) { .facts { grid-template-columns: 9em minmax(0, 1fr); } }
+.facts dt, .facts dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.facts dt { font-weight: 700; }
+@media (max-width: 519px) { .facts dt { border-bottom: 0; padding-bottom: 0; } }
+.facts dd { color: var(--muted); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 24px var(--gutter) 40px; color: var(--muted); font-size: 14px; }
+.foot a, .facts a { display: inline-block; padding-block: 4px; }

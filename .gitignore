@@ -5,3 +5,5 @@ obj/
 TestResults/
 publish/
 .claude/
+site/demo/
+_site/
