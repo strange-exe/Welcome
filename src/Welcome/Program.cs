@@ -37,14 +37,36 @@ internal static class Program
                 "Welcome", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
+        // One Settings window at a time; the mutex also tells setup and uninstall that Welcome is open.
+        using var single = new Mutex(true, AppNames.SettingsMutex, out var first);
+        if (!first) { ShowOpenSettings(); return 0; }
         Application.Run(new SettingsForm(paths));
         return 0;
     }
 
+    /// <summary>Brings the Settings window that is already open to the front. This process was just started by the
+    /// user, so Windows lets it hand the foreground to that window.</summary>
+    private static void ShowOpenSettings()
+    {
+        var hwnd = FindWindow(null, "Welcome settings");
+        if (hwnd == IntPtr.Zero) return;
+        if (IsIconic(hwnd)) ShowWindow(hwnd, 9);   // SW_RESTORE
+        SetForegroundWindow(hwnd);
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string className, string windowName);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hwnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hwnd, int cmd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hwnd);
+
     /// <summary>Shows the greeting when the settings allow it. Only one greeting runs at a time.</summary>
     public static int ShowGreeting(Trigger trigger, Settings settings, AppPaths paths)
     {
-        using var single = new Mutex(true, @"Local\Welcome.Greeting", out var first);
+        using var single = new Mutex(true, AppNames.GreetingMutex, out var first);
         if (!first) return 0;
 
         var today = DateOnly.FromDateTime(DateTime.Now);
