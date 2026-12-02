@@ -6,7 +6,7 @@ using Welcome.Core;
 
 namespace Welcome;
 
-/// <summary>The full-screen greeting. It fades in once the page is ready, the page plays the animation, and the
+/// <summary>The full-screen greeting. It fades in as soon as it opens, the page plays the animation, and the
 /// window fades out when the page says it is done, on any key or click, or after a safety timeout.</summary>
 public sealed class GreetingForm : Form
 {
@@ -43,6 +43,10 @@ public sealed class GreetingForm : Form
         KeyPreview = true;
         KeyDown += (_, _) => BeginClose();
         Load += async (_, _) => await StartAsync();
+        // Fade the screen in at once, in the background colour, so the greeting is there the moment the
+        // desktop appears. WebView2 takes a few seconds to start; the page starts writing when it is ready, and
+        // the WebView's default background matches, so nothing flashes in between.
+        Shown += (_, _) => { LiftToTop(); _fadingIn = true; _fadeStart = DateTime.UtcNow; _fade.Start(); };
     }
 
     private async Task StartAsync()
@@ -70,9 +74,22 @@ public sealed class GreetingForm : Form
         if (!WebHost.FromOurPage(e)) return;
         string msg;
         try { msg = e.TryGetWebMessageAsString(); } catch (ArgumentException) { return; }
-        if (msg == "ready") { _fadingIn = true; _fadeStart = DateTime.UtcNow; _fade.Start(); _web.Focus(); }
+        if (msg == "ready") { LiftToTop(); _web.Focus(); }
         else if (msg == "done") BeginClose();
     }
+
+    // Started by Task Scheduler, the app is a background process: Windows shows the window but drops TopMost, so
+    // it lands behind whatever is in front. A background process may still place its window in the topmost band
+    // with SetWindowPos(HWND_TOPMOST), without taking focus from anyone.
+    private void LiftToTop() =>
+        SetWindowPos(Handle, HwndTopmost, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpShowWindow);
+
+    private static readonly IntPtr HwndTopmost = new(-1);
+    private const uint SwpNoSize = 0x0001, SwpNoMove = 0x0002, SwpShowWindow = 0x0040;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
 
     private void BeginClose()
     {
